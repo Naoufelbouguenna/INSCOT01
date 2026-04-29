@@ -1,0 +1,51 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INSCOT00.
+       AUTHOR. DEV-TEAM.
+      ******************************************************************
+      * OBJET : CALCUL DES TAXES SUR PRIMES (VERSION BUGGEE)
+      * LOGIQUE : HARDCODED - NE GERE QUE 2 TRANCHES D'AGE
+      ******************************************************************
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT FIC-INPUT ASSIGN TO 'PROD.BATCH.INSCOT01.INPUT'
+           ORGANIZATION IS SEQUENTIAL ACCESS IS SEQUENTIAL.
+           SELECT FIC-OUTPUT ASSIGN TO 'PROD.BATCH.INSCOT01.OUTPUT'
+           ORGANIZATION IS SEQUENTIAL ACCESS IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  FIC-INPUT.
+       01  ENR-INPUT           PIC X(60).
+       FD  FIC-OUTPUT.
+       01  ENR-OUTPUT          PIC X(60).
+       WORKING-STORAGE SECTION.
+       01  WS-EOF              PIC X VALUE 'N'.
+           88 FIN-FICHIER      VALUE 'Y'.
+       01  WS-AGE              PIC 9(3).
+       01  WS-TAUX             PIC 9(3)V9(5).
+       01  WS-MONTANT-TAXE     PIC 9(9)V99.
+       PROCEDURE DIVISION.
+       MAIN-PROCEDURE.
+           OPEN INPUT FIC-INPUT
+                OUTPUT FIC-OUTPUT.
+           PERFORM UNTIL FIN-FICHIER
+               READ FIC-INPUT
+                   AT END SET FIN-FICHIER TO TRUE
+                   NOT AT END PERFORM CALCUL-TAXE
+               END-READ
+           END-PERFORM.
+           CLOSE FIC-INPUT FIC-OUTPUT.
+           STOP RUN.
+       CALCUL-TAXE.
+      *    BUG : LOGIQUE HARDCODEE - SEULEMENT 2 TRANCHES
+           MOVE ENR-INPUT TO ENR-OUTPUT.
+           MOVE COT-AGE OF ENR-OUTPUT TO WS-AGE.
+           IF WS-AGE <= 30
+               MOVE 0.05000 TO WS-TAUX
+           ELSE
+               MOVE 0.10000 TO WS-TAUX *> ERREUR: IGNOR LES TRANCHES 31-45, 46-60, 60+
+           END-IF.
+           COMPUTE WS-MONTANT-TAXE = COT-MONTANT-PRIME OF ENR-OUTPUT * WS-TAUX.
+           MOVE WS-TAUX TO COT-TAUX-TAXE OF ENR-OUTPUT.
+           MOVE WS-MONTANT-TAXE TO COT-MONTANT-TAXE OF ENR-OUTPUT.
+           WRITE ENR-OUTPUT.

@@ -1,0 +1,23 @@
+//INSCOT01  JOB (ACCT),'CORRECTION BUG ASSURANCE',CLASS=A,MSGCLASS=H,
+//  NOTIFY=&SYSUID
+//*
+//* ------------------------------------------------------------------
+//* JOB : INSCOT01
+//* OBJET : LANCER LE PROGRAMME DE CALCUL CORRIGE
+//* ------------------------------------------------------------------
+//*
+//STEP010  EXEC PGM=INSCOT01
+//STEPLIB  DD  DSN=PROD.LOADLIB,DISP=SHR
+//SYSPRINT DD  SYSOUT=*
+//SYSOUT   DD  SYSOUT=*
+//*
+//* FICHIER D'ENTREE (CONTRATS A TAXER)
+//FIC-INPUT DD  DSN=PROD.BATCH.INSCOT01.INPUT,DISP=SHR
+//*
+//* FICHIER DE SORTIE (RESULTATS CALCULES)
+//FIC-OUTPUT DD DSN=PROD.BATCH.INSCOT01.OUTPUT,
+//            DISP=(NEW,CATLG,DELETE),
+//            UNIT=SYSDA,
+//            SPACE=(CYL,(1,1),RLSE),
+//            DCB=(RECFM=FB,LRECL=60,BLKSIZE=27990)
+//*
